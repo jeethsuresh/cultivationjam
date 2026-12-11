@@ -1,27 +1,25 @@
 extends KinematicBody2D
 
+const SPEED = 100.0
+const GRAVITY = 1800.0
+const JUMP_SPEED = 650.0
 
 var money = 0
-var velocity = Vector2(0,0)
+var velocity = Vector2.ZERO
+
+onready var money_label = $RichTextLabel
+
+func _ready():
+	money_label.text = "Money: 0"
 
 func _physics_process(delta):
-	if Input.is_action_pressed("move_left"):
-		velocity.x = -100
-	elif Input.is_action_pressed("move_right"):
-		velocity.x = 100
-		
-	velocity.y = velocity.y + 30
-	
-	if Input.is_action_just_pressed("jump"):
-		velocity.y = -1000
-	
-	move_and_slide(velocity)
-	velocity.x = lerp(velocity.x, 0, 0.1)
-	velocity.y = lerp(velocity.y, 0, 0.1)
-	
-func _process(delta):
-	self.get_child(3).text = "Money: " + str(money)
+	var direction = Input.get_action_strength("move_right") - Input.get_action_strength("move_left")
+	velocity.x = direction * SPEED
+	velocity.y += GRAVITY * delta
+	if is_on_floor() and Input.is_action_just_pressed("jump"):
+		velocity.y = -JUMP_SPEED
+	velocity = move_and_slide(velocity, Vector2.UP)
 
 func make_money(to_add: int):
-	money = money + to_add
-	
+	money += to_add
+	money_label.text = "Money: " + str(money)
